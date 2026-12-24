@@ -1,0 +1,49 @@
+#pragma once
+
+#include <cstdint>
+
+#include "gameboy/memory/memory.h"
+#include "gameboy/memory/cartridge.hpp"
+
+
+
+/*
+Memory Map
+0000–7FFF    Cartridge ROM
+8000–9FFF    VRAM
+A000–BFFF    Cartridge RAM
+C000–DFFF    WRAM
+E000–FDFF    Echo RAM
+FE00–FE9F    OAM
+FEA0–FEFF    Unusable
+FF00–FF7F    IO Registers
+FF80–FFFE    HRAM
+FFFF         Interrupt Enable
+*/
+
+
+
+class Bus
+{
+public:
+
+	Bus(
+		Memory &memory,
+		Cartridge &cartridge
+	) :
+		m_memory(memory),
+		m_cartridge(cartridge)
+	{}
+
+	uint8_t read(uint16_t address);
+	void write(uint16_t address, uint8_t value);
+
+	uint8_t pending_interrupts() const;
+	void acknowledge_interrupt(uint8_t bit);
+
+private:
+	
+	Memory &m_memory;
+	Cartridge &m_cartridge;
+
+};

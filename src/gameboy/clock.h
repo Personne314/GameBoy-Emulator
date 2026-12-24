@@ -1,0 +1,36 @@
+#pragma once
+
+#include <cstdint>
+#include <chrono>
+
+#define MASTER_FREQ 4194304           // Hz (2^22) ; T-cycle
+#define MACHINE_FREQ (MASTER_FREQ>>2) // Hz (2^20) ; M-cycle
+#define STACK_SIZE 64*1024
+
+
+
+class GameBoy;
+class Clock
+{
+public:
+
+	Clock() = default;
+	Clock(GameBoy *gameboy) : 
+		m_gameboy(gameboy)
+	{}
+
+	void run();
+
+	uint64_t cycle() const noexcept
+	{
+		return m_cycle;
+	}
+
+private:
+
+	GameBoy *m_gameboy{nullptr};
+
+	std::chrono::time_point<std::chrono::steady_clock> m_now{std::chrono::steady_clock::now()};
+	uint64_t m_cycle{0};
+
+};
