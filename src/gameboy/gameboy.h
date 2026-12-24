@@ -1,10 +1,10 @@
 #pragma once
 
 #include "clock.h"
-#include "gameboy/cpu/alu.h"
-#include "gameboy/cpu/idu.h"
-#include "gameboy/cpu/registers.hpp"
+#include "cpu/sm83.hpp"
+#include "gameboy/memory/bus.h"
 #include "gameboy/memory/memory.h"
+#include "memory/cartridge.h"
 
 
 
@@ -22,10 +22,9 @@ private:
 	bool clock_rising();
 
 	Clock m_clock;
-	Registers m_registers;
-	ALU m_alu;
-	IDU m_idu;
-	
 	Memory m_memory;
+	Cartridge m_cartridge;
+	Bus m_bus;
+	SharpSM83 m_sm83;
 
 };

@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "gameboy/memory/memory.h"
-#include "gameboy/memory/cartridge.hpp"
+#include "gameboy/memory/cartridge.h"
 
 
 
