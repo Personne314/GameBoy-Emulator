@@ -1,4 +1,19 @@
 #include "gameboy.h"
+#include <memory>
+
+
+
+std::unique_ptr<GameBoy> GameBoy::make()
+{
+	return std::unique_ptr<GameBoy>(new GameBoy());
+}
+
+
+
+const Frame &GameBoy::frame() const
+{
+	return m_ppu.frame();
+}
 
 
 
@@ -9,7 +24,8 @@ GameBoy::GameBoy() :
 	m_timer(),
 	m_bus(m_memory, m_cartridge, m_timer, m_dma),
 	m_dma(m_bus, m_memory),
-	m_sm83(m_bus)
+	m_sm83(m_bus),
+	m_ppu(m_memory)
 {}
 
 
@@ -21,6 +37,9 @@ bool GameBoy::clock_rising()
 	if (machine_rise) { // M-Cycle.
 		if (m_timer.tick_mcycle()) m_bus.request_interrupt(2);
 		m_dma.tick_mcycle();
+		const uint8_t irq = m_ppu.tick_mcycle();
+        if (irq & 0x01) m_bus.request_interrupt(0);
+        if (irq & 0x02) m_bus.request_interrupt(1);
 		m_sm83.tick_mcycle();
 	}
 	return false;

@@ -6,7 +6,10 @@
 #include "gameboy/memory/dma.hpp"
 #include "gameboy/memory/memory.h"
 #include "gameboy/timer.h"
+#include "gameboy/video/framebuffer.hpp"
+#include "gameboy/video/ppu.h"
 #include "memory/cartridge.h"
+#include <memory>
 
 
 
@@ -14,14 +17,23 @@ class GameBoy
 {
 public:
 
-	GameBoy();
+	GameBoy(const GameBoy&) = delete;
+	GameBoy &operator=(const GameBoy&) = delete;
+	GameBoy(GameBoy&&) = delete;
+	GameBoy &operator=(GameBoy&&) = delete;
+
+	static std::unique_ptr<GameBoy> make();
+
+	const Frame &frame() const;
 
 	friend class Clock;
 
 private:
 
-	bool clock_falling();
+	GameBoy();
+
 	bool clock_rising();
+	bool clock_falling();
 
 	Clock m_clock;
 	Memory m_memory;
@@ -30,5 +42,6 @@ private:
 	Bus m_bus;
 	DMA m_dma;
 	SharpSM83 m_sm83;
+	PPU m_ppu;
 
 };
