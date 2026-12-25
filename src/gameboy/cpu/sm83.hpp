@@ -2,7 +2,7 @@
 
 #include "gameboy/cpu/alu.h"
 #include "gameboy/cpu/control.h"
-#include "gameboy/cpu/idu.h"
+#include "gameboy/cpu/idu.hpp"
 #include "gameboy/cpu/registers.hpp"
 
 

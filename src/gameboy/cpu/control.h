@@ -1,7 +1,7 @@
 #pragma once
 
 #include "gameboy/cpu/alu.h"
-#include "gameboy/cpu/idu.h"
+#include "gameboy/cpu/idu.hpp"
 #include "gameboy/cpu/opcodes.hpp"
 #include "gameboy/cpu/registers.hpp"
 #include "gameboy/memory/bus.h"

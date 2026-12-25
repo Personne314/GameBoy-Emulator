@@ -1,6 +1,8 @@
 #include "gameboy/memory/bus.h"
 #include <iostream>
 
+#include "gameboy/memory/dma.hpp"
+
 
 
 uint8_t Bus::read(uint16_t address)
@@ -10,10 +12,14 @@ uint8_t Bus::read(uint16_t address)
 	if (address <= 0xBFFF) return m_cartridge.read(address);
 	if (address <= 0xDFFF) return m_memory.read_wram(address - 0xC000);
 	if (address <= 0xFDFF) return m_memory.read_wram(address - 0xE000);
-	if (address <= 0xFE9F) return m_memory.read_oam(address - 0xFE00);
+	if (address <= 0xFE9F) {
+		if (m_dma.active()) return 0xFF;
+		return m_memory.read_oam(address - 0xFE00);
+	}
 	if (address <= 0xFEFF) return 0xFF;
 	if (address >= 0xFF04 && address <= 0xFF07) return m_timer.read(address);
 	if (address == 0xFF0F) return m_memory.read_io(0x0F) | 0xE0;
+	if (address == 0xFF46) return m_dma.read();
 	if (address <= 0xFF7F) return m_memory.read_io(address - 0xFF00);
 	if (address <= 0xFFFE) return m_memory.read_hram(address - 0xFF80);
 	return m_memory.read_ie();
@@ -42,16 +48,20 @@ void Bus::write(uint16_t address, uint8_t value)
 		return;
 	}
 	if (address <= 0xFE9F) {
+		if (m_dma.active()) return;
 		m_memory.write_oam(address - 0xFE00, value);
-		return;
 	}
 	if (address <= 0xFEFF) return;
+	if (address == 0xFF02 && value == 0x81) { // Temp print for debug. Will be replaced by a proper serial component later. 
+		std::cout << static_cast<char>(m_memory.read_io(0x01)) << std::flush;
+	}
 	if (address >= 0xFF04 && address <= 0xFF07) {
 		m_timer.write(address, value);
 		return;
 	}
-	if (address == 0xFF02 && value == 0x81) { // Temp print for debug. Will be replaced by a proper serial component later. 
-		std::cout << static_cast<char>(m_memory.read_io(0x01)) << std::flush;
+	if (address == 0xFF46) {
+		m_dma.write(value);
+		return;
 	}
 	if (address <= 0xFF7F) {
 		m_memory.write_io(address - 0xFF00, value);

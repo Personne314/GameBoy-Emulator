@@ -24,6 +24,7 @@ FFFF         Interrupt Enable
 
 
 
+class DMA;
 class Bus
 {
 public:
@@ -31,11 +32,13 @@ public:
 	Bus(
 		Memory &memory,
 		Cartridge &cartridge,
-		Timer &timer
+		Timer &timer,
+		DMA &dma
 	) :
 		m_memory(memory),
 		m_cartridge(cartridge),
-		m_timer(timer)
+		m_timer(timer),
+		m_dma(dma)
 	{}
 
 	uint8_t read(uint16_t address);
@@ -50,5 +53,6 @@ private:
 	Memory &m_memory;
 	Cartridge &m_cartridge;
 	Timer &m_timer;
+	DMA &m_dma;
 
 };
