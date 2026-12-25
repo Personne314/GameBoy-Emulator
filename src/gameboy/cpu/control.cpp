@@ -42,19 +42,19 @@ bool ControlUnit::execute()
 bool ControlUnit::execute_irq()
 {
 	switch (m_current.cycle++) {
-	case 0: 
+	case 0:
 		m_ime = false; 
 		return false;
 	case 1: 
 		--m_registers.SP; 
 		return false;
-	case 2: 
+	case 2:
 		m_bus.write(m_registers.SP--, m_registers.PC >> 8);
 		return false;
 	case 3: {
 		const uint8_t pending = m_bus.pending_interrupts();
 		const uint8_t low = m_registers.PC & 0xFF;
-		m_registers.PC = 0;                    // demande annulée
+		m_registers.PC = 0;
 		for (uint8_t bit = 0; bit < 5; ++bit) {
 			if (pending & (1 << bit)) {
 				m_bus.acknowledge_interrupt(bit);

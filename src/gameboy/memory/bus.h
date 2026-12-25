@@ -4,6 +4,7 @@
 
 #include "gameboy/memory/memory.h"
 #include "gameboy/memory/cartridge.h"
+#include "gameboy/timer.h"
 
 
 
@@ -29,10 +30,12 @@ public:
 
 	Bus(
 		Memory &memory,
-		Cartridge &cartridge
+		Cartridge &cartridge,
+		Timer &timer
 	) :
 		m_memory(memory),
-		m_cartridge(cartridge)
+		m_cartridge(cartridge),
+		m_timer(timer)
 	{}
 
 	uint8_t read(uint16_t address);
@@ -40,10 +43,12 @@ public:
 
 	uint8_t pending_interrupts() const;
 	void acknowledge_interrupt(uint8_t bit);
+	void request_interrupt(uint8_t bit);
 
 private:
 	
 	Memory &m_memory;
 	Cartridge &m_cartridge;
+	Timer &m_timer;
 
 };

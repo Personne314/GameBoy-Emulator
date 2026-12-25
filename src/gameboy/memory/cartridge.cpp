@@ -76,7 +76,6 @@ Cartridge Cartridge::load(
 	// Load the SAV file if existing.
 	cart.m_rtc_time = get_now();
 	cart.m_sav = sav;
-	cart.m_sav.replace_extension(".sav");
 	if (cart.m_battery && std::filesystem::exists(cart.m_sav)) {
 		const auto data = read_file(cart.m_sav);
 		
@@ -103,8 +102,9 @@ Cartridge Cartridge::load(
 	return cart;
 }
 
-void Cartridge::save() const
+void Cartridge::save(const std::filesystem::path &sav) const
 {
+	if (sav != "") m_sav = sav;
 	if (!m_battery) return;
 	std::ofstream file(m_sav, std::ios::binary);
 	file.write(reinterpret_cast<const char *>(m_ram.data()), static_cast<std::streamsize>(m_ram.size()));

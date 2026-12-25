@@ -16,9 +16,9 @@ public:
 
 	static Cartridge load(
 		const std::filesystem::path &gb,
-		const std::filesystem::path &sav
+		const std::filesystem::path &sav = ""
 	);
-	void save() const;
+	void save(const std::filesystem::path &sav) const;
 
 	uint8_t read(uint16_t address); // Called by the bus for 0000-7FFF and A000-BFFF
 	void write(uint16_t address, uint8_t value);
@@ -42,7 +42,7 @@ private:
 	MBC m_mbc{MBC::NONE};
 	std::vector<uint8_t> m_rom;
 	std::vector<uint8_t> m_ram;
-	std::filesystem::path m_sav;
+	mutable std::filesystem::path m_sav;
 
 	bool m_battery{false};
 	bool m_has_rtc{false};

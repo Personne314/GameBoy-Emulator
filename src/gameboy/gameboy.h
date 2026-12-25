@@ -4,6 +4,7 @@
 #include "cpu/sm83.hpp"
 #include "gameboy/memory/bus.h"
 #include "gameboy/memory/memory.h"
+#include "gameboy/timer.h"
 #include "memory/cartridge.h"
 
 
@@ -24,6 +25,7 @@ private:
 	Clock m_clock;
 	Memory m_memory;
 	Cartridge m_cartridge;
+	Timer m_timer;
 	Bus m_bus;
 	SharpSM83 m_sm83;
 
