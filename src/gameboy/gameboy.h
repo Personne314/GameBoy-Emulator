@@ -2,6 +2,7 @@
 
 #include "clock.h"
 #include "cpu/sm83.hpp"
+#include "gameboy/joypad.hpp"
 #include "gameboy/memory/bus.h"
 #include "gameboy/memory/dma.hpp"
 #include "gameboy/memory/memory.h"
@@ -24,7 +25,15 @@ public:
 
 	static std::unique_ptr<GameBoy> make();
 
-	const Frame &frame() const;
+	Joypad &joypad()
+	{
+		return m_joypad;
+	}
+
+	const Frame &frame() const
+	{
+		return m_ppu.frame();
+	}
 
 	friend class Clock;
 
@@ -39,6 +48,7 @@ private:
 	Memory m_memory;
 	Cartridge m_cartridge;
 	Timer m_timer;
+	Joypad m_joypad;
 	Bus m_bus;
 	DMA m_dma;
 	SharpSM83 m_sm83;

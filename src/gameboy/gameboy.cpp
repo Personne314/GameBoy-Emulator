@@ -10,19 +10,13 @@ std::unique_ptr<GameBoy> GameBoy::make()
 
 
 
-const Frame &GameBoy::frame() const
-{
-	return m_ppu.frame();
-}
-
-
-
 GameBoy::GameBoy() :
 	m_clock(this),
 	m_memory(),
 	m_cartridge(),
 	m_timer(),
-	m_bus(m_memory, m_cartridge, m_timer, m_dma),
+	m_joypad(),
+	m_bus(m_memory, m_cartridge, m_timer, m_dma, m_joypad),
 	m_dma(m_bus, m_memory),
 	m_sm83(m_bus),
 	m_ppu(m_memory)
@@ -35,6 +29,7 @@ bool GameBoy::clock_rising()
 	const bool machine_rise = m_clock.cycle() % 4 == 0;
 	const bool machine_fall = m_clock.cycle() % 4 == 2;
 	if (machine_rise) { // M-Cycle.
+		if (m_joypad.tick_mcycle()) m_bus.request_interrupt(4);
 		if (m_timer.tick_mcycle()) m_bus.request_interrupt(2);
 		m_dma.tick_mcycle();
 		const uint8_t irq = m_ppu.tick_mcycle();
