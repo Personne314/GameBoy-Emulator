@@ -1,5 +1,6 @@
 #pragma once
 
+#include "audio/apu.h"
 #include "clock.h"
 #include "cpu/sm83.hpp"
 #include "gameboy/joypad.hpp"
@@ -53,5 +54,6 @@ private:
 	DMA m_dma;
 	SharpSM83 m_sm83;
 	PPU m_ppu;
+	APU m_apu;
 
 };

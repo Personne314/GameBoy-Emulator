@@ -14,6 +14,8 @@ void Clock::run()
 	);
 	m_now = clock::now();
 
+	// TODO : T-Cycle simulation might be useless. 
+
 	while (true) {
 		for (uint32_t i = 0; i < STACK_SIZE; ++i) {
 			if (m_gameboy->clock_rising() || m_gameboy->clock_falling()) return;

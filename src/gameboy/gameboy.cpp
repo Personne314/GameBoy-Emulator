@@ -19,7 +19,8 @@ GameBoy::GameBoy() :
 	m_bus(m_memory, m_cartridge, m_timer, m_dma, m_joypad),
 	m_dma(m_bus, m_memory),
 	m_sm83(m_bus),
-	m_ppu(m_memory)
+	m_ppu(m_memory),
+	m_apu()
 {}
 
 

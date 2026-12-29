@@ -5,7 +5,7 @@
 
 #define MASTER_FREQ 4194304           // Hz (2^22) ; T-cycle
 #define MACHINE_FREQ (MASTER_FREQ>>2) // Hz (2^20) ; M-cycle
-#define STACK_SIZE 64*1024
+#define STACK_SIZE 17556*4            // T-Cycle per image.
 
 
 
