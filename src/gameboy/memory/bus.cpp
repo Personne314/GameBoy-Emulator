@@ -8,19 +8,24 @@
 uint8_t Bus::read(uint16_t address)
 {
 	if (address <= 0x7FFF) return m_cartridge.read(address);
-	if (address <= 0x9FFF) return m_memory.read_vram(address - 0x8000);
+	if (address <= 0x9FFF) {
+		if (!m_ppu.vram_accessible()) return 0xFF;
+		return m_memory.read_vram(address - 0x8000);
+	}
 	if (address <= 0xBFFF) return m_cartridge.read(address);
 	if (address <= 0xDFFF) return m_memory.read_wram(address - 0xC000);
 	if (address <= 0xFDFF) return m_memory.read_wram(address - 0xE000);
 	if (address <= 0xFE9F) {
-		if (m_dma.active()) return 0xFF;
+		if (m_dma.active() || !m_ppu.oam_accessible()) return 0xFF;
 		return m_memory.read_oam(address - 0xFE00);
 	}
 	if (address <= 0xFEFF) return 0xFF;
 	if (address == 0xFF00) return m_joypad.read();
 	if (address >= 0xFF04 && address <= 0xFF07) return m_timer.read(address);
 	if (address == 0xFF0F) return m_memory.read_io(0x0F) | 0xE0;
+	if (address >= 0xFF10 && address <= 0xFF3F) return m_apu.read(address);
 	if (address == 0xFF46) return m_dma.read();
+	if (address >= 0xFF40 && address <= 0xFF4B) return m_ppu.read(address);
 	if (address <= 0xFF7F) return m_memory.read_io(address - 0xFF00);
 	if (address <= 0xFFFE) return m_memory.read_hram(address - 0xFF80);
 	return m_memory.read_ie();
@@ -33,7 +38,7 @@ void Bus::write(uint16_t address, uint8_t value)
 		return;
 	}
 	if (address <= 0x9FFF) {
-		m_memory.write_vram(address - 0x8000, value);
+		if (m_ppu.vram_accessible()) m_memory.write_vram(address - 0x8000, value);
 		return;
 	}
 	if (address <= 0xBFFF) {
@@ -49,8 +54,8 @@ void Bus::write(uint16_t address, uint8_t value)
 		return;
 	}
 	if (address <= 0xFE9F) {
-		if (m_dma.active()) return;
-		m_memory.write_oam(address - 0xFE00, value);
+		if (!m_dma.active() && m_ppu.oam_accessible()) m_memory.write_oam(address - 0xFE00, value);
+		return;
 	}
 	if (address <= 0xFEFF) return;
 	if (address == 0xFF00) {
@@ -64,8 +69,16 @@ void Bus::write(uint16_t address, uint8_t value)
 		m_timer.write(address, value);
 		return;
 	}
+	if (address >= 0xFF10 && address <= 0xFF3F) {
+		m_apu.write(address, value);
+		return;
+	}
 	if (address == 0xFF46) {
 		m_dma.write(value);
+		return;
+	}
+	if (address >= 0xFF40 && address <= 0xFF4B) {
+		m_ppu.write(address, value);
 		return;
 	}
 	if (address <= 0xFF7F) {

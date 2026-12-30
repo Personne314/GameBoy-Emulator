@@ -15,6 +15,11 @@ public:
     uint8_t read(uint16_t address) const; // FF04-FF07
     void write(uint16_t address, uint8_t value);
 
+	uint16_t counter() const
+	{
+		return m_counter;
+	}
+
 private:
 
     enum class State : uint8_t

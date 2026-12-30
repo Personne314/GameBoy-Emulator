@@ -83,7 +83,10 @@ void APU::write(uint16_t address, uint8_t value)
 			for (int32_t r = 0; r < NR52; ++r) m_regs[r] = 0;
 			for (Channel &ch : m_channels) ch.enabled = false;
 		// Upon activation, reset the sequencer step.
-		} else if (!m_power && power) m_step = 0;
+		} else if (!m_power && power) {
+			m_step = 0;
+			m_wave_sample = 0;
+		}
 		m_power = power;
 		return;
 	}
@@ -316,7 +319,7 @@ void APU::sample()
 	if (m_power) {
 		for (int32_t c = 0; c < 4; ++c) {
 			if (!dac_enabled(c)) continue;
-			const float analog = digital(c) / 7.5f - 1.0f;
+			const float analog = 1.0f - digital(c) / 7.5f;
 			if (m_regs[NR51] & (0x10 << c)) m_sum.left += analog;
 			if (m_regs[NR51] & (0x01 << c)) m_sum.right += analog;
 		}

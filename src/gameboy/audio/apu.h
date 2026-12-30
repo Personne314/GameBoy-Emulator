@@ -22,6 +22,9 @@ public:
 	{
 		return m_output;
 	}
+	
+	friend class Bus;
+	friend class GameBoy;
 
 protected:
 

@@ -16,11 +16,11 @@ GameBoy::GameBoy() :
 	m_cartridge(),
 	m_timer(),
 	m_joypad(),
-	m_bus(m_memory, m_cartridge, m_timer, m_dma, m_joypad),
-	m_dma(m_bus, m_memory),
-	m_sm83(m_bus),
 	m_ppu(m_memory),
-	m_apu()
+	m_apu(),
+	m_bus(m_memory, m_cartridge, m_timer, m_dma, m_joypad, m_ppu, m_apu),
+	m_dma(m_bus, m_memory),
+	m_sm83(m_bus)
 {}
 
 
@@ -36,6 +36,7 @@ bool GameBoy::clock_rising()
 		const uint8_t irq = m_ppu.tick_mcycle();
         if (irq & 0x01) m_bus.request_interrupt(0);
         if (irq & 0x02) m_bus.request_interrupt(1);
+		m_apu.tick_mcycle(m_timer.counter());
 		m_sm83.tick_mcycle();
 	}
 	return false;

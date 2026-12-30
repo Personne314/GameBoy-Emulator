@@ -50,10 +50,10 @@ private:
 	Cartridge m_cartridge;
 	Timer m_timer;
 	Joypad m_joypad;
+	PPU m_ppu;
+	APU m_apu;
 	Bus m_bus;
 	DMA m_dma;
 	SharpSM83 m_sm83;
-	PPU m_ppu;
-	APU m_apu;
 
 };

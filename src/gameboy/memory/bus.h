@@ -2,10 +2,12 @@
 
 #include <cstdint>
 
+#include "gameboy/audio/apu.h"
 #include "gameboy/joypad.hpp"
 #include "gameboy/memory/memory.h"
 #include "gameboy/memory/cartridge.h"
 #include "gameboy/timer.h"
+#include "gameboy/video/ppu.h"
 
 
 
@@ -35,13 +37,17 @@ public:
 		Cartridge &cartridge,
 		Timer &timer,
 		DMA &dma,
-		Joypad &joypad
+		Joypad &joypad,
+		PPU &ppu,
+		APU &apu
 	) :
 		m_memory(memory),
 		m_cartridge(cartridge),
 		m_timer(timer),
 		m_dma(dma),
-		m_joypad(joypad)
+		m_joypad(joypad),
+		m_ppu(ppu),
+		m_apu(apu)
 	{}
 
 	uint8_t read(uint16_t address);
@@ -58,5 +64,7 @@ private:
 	Timer &m_timer;
 	DMA &m_dma;
 	Joypad &m_joypad;
+	PPU &m_ppu;
+	APU &m_apu;
 
 };
