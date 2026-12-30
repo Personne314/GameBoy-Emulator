@@ -41,6 +41,11 @@ public:
 		m_sav = sav;
 	}
 	
+	bool is_loaded() const
+	{
+		return !m_rom.empty();
+	}
+
 	static Cartridge load(
 		const std::filesystem::path &gb,
 		const std::filesystem::path &sav = ""

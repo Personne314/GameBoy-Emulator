@@ -38,8 +38,8 @@ bool GameBoy::clock_rising()
 		if (m_timer.tick_mcycle()) m_bus.request_interrupt(2);
 		m_dma.tick_mcycle();
 		const uint8_t irq = m_ppu.tick_mcycle();
-        if (irq & 0x01) m_bus.request_interrupt(0);
-        if (irq & 0x02) m_bus.request_interrupt(1);
+		if (irq & 0x01) m_bus.request_interrupt(0);
+		if (irq & 0x02) m_bus.request_interrupt(1);
 		m_apu.tick_mcycle(m_timer.counter());
 		m_sm83.tick_mcycle();
 	}
@@ -49,11 +49,11 @@ bool GameBoy::clock_rising()
 bool GameBoy::load(const std::filesystem::path &gb, std::filesystem::path sav)
 {
 	if (m_running.load()) return false;
-    if (sav.empty()) {
-        sav = gb;
-        sav.replace_extension(".sav");
-    }
-    m_cartridge.save();
-    m_cartridge = Cartridge::load(gb, sav);
+	if (sav.empty()) {
+		sav = gb;
+		sav.replace_extension(".sav");
+	}
+	m_cartridge.save();
+	m_cartridge = Cartridge::load(gb, sav);
 	return true;
 }

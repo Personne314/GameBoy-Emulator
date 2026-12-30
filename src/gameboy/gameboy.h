@@ -36,8 +36,9 @@ public:
 
 	static std::unique_ptr<GameBoy> make();
 
-	void run()
+	bool run()
 	{
+		if (!m_cartridge.is_loaded()) return false;
 		m_running.store(true);
 		m_memory.reset();
 		m_cartridge.reset();
@@ -50,11 +51,17 @@ public:
 		m_sm83.reset();
 		m_clock.run();
 		m_running.store(false);
+		return true;
 	}
 
 	void stop()
 	{
 		m_clock.stop();
+	}
+
+	void set_sample_rate(int32_t rate)
+	{
+		m_apu.set_sample_rate(rate);
 	}
 
 	bool load(const std::filesystem::path &gb, std::filesystem::path sav = "");
