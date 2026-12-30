@@ -9,6 +9,12 @@ class Joypad
 {
 public:
 
+	void reset()
+	{
+		m_select = 0;
+		m_previous = 0x0F;
+	}
+
 	void right(bool p)
 	{
 		set(0, p);
@@ -47,6 +53,11 @@ public:
 	void start(bool p)
 	{
 		set(7, p);
+	}
+
+	bool button_down() const
+	{
+		return lines() != 0x0F;
 	}
 
 	friend class GameBoy;

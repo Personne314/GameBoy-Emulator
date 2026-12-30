@@ -7,6 +7,7 @@
 
 uint8_t Bus::read(uint16_t address)
 {
+	if (m_boot_rom_active && address <= 0x00FF) return m_boot_rom[address];
 	if (address <= 0x7FFF) return m_cartridge.read(address);
 	if (address <= 0x9FFF) {
 		if (!m_ppu.vram_accessible()) return 0xFF;
@@ -79,6 +80,10 @@ void Bus::write(uint16_t address, uint8_t value)
 	}
 	if (address >= 0xFF40 && address <= 0xFF4B) {
 		m_ppu.write(address, value);
+		return;
+	}
+	if (address == 0xFF50) { 
+		if (value) m_boot_rom_active = false;
 		return;
 	}
 	if (address <= 0xFF7F) {

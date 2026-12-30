@@ -30,6 +30,10 @@ bool GameBoy::clock_rising()
 	const bool machine_rise = m_clock.cycle() % 4 == 0;
 	const bool machine_fall = m_clock.cycle() % 4 == 2;
 	if (machine_rise) { // M-Cycle.
+		if (m_sm83.stopped()) {
+			if (!m_joypad.button_down()) return false;
+			m_sm83.wake();
+		}
 		if (m_joypad.tick_mcycle()) m_bus.request_interrupt(4);
 		if (m_timer.tick_mcycle()) m_bus.request_interrupt(2);
 		m_dma.tick_mcycle();
@@ -42,7 +46,14 @@ bool GameBoy::clock_rising()
 	return false;
 }
 
-bool GameBoy::clock_falling()
+bool GameBoy::load(const std::filesystem::path &gb, std::filesystem::path sav)
 {
-	return false;
+	if (m_running.load()) return false;
+    if (sav.empty()) {
+        sav = gb;
+        sav.replace_extension(".sav");
+    }
+    m_cartridge.save();
+    m_cartridge = Cartridge::load(gb, sav);
+	return true;
 }

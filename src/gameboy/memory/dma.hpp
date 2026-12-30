@@ -15,6 +15,15 @@ public:
 		m_bus(bus), m_memory(memory)
 	{}
 
+	void reset()
+	{
+		m_register = 0xFF;
+		m_delay = 0;
+		m_index = 0;
+		m_source = 0;
+		m_active = false;
+	}
+
 	void tick_mcycle()
 	{
 		if (m_delay && --m_delay == 0) { // 1 M-cycle of preparation.

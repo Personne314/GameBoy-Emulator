@@ -10,6 +10,16 @@ public:
 
     Timer() = default;
 
+	void reset()
+	{
+		m_counter = 0;
+		m_tima = 0;
+		m_tma = 0;
+		m_tac = 0;
+		m_previous = false;
+		m_state = State::RUNNING;
+	}
+
     bool tick_mcycle();
 
     uint8_t read(uint16_t address) const; // FF04-FF07

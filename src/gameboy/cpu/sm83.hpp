@@ -16,18 +16,26 @@ public:
 		m_alu(m_registers),
 		m_idu(),
 		m_control(m_registers, m_alu, m_idu, bus)
+	{}
+
+	void reset()
 	{
-		m_registers.AF = 0x01B0;
-		m_registers.BC = 0x0013;
-		m_registers.DE = 0x00D8;
-		m_registers.HL = 0x014D;
-		m_registers.SP = 0xFFFE;
-		m_registers.PC = 0x0100;
+		m_registers = Registers();
+		m_control.reset();
 	}
 
 	bool tick_mcycle() 
 	{
 		return m_control.tick_mcycle();
+	}
+
+	bool stopped() const
+	{
+		return m_control.m_stopped;
+	}
+	void wake()
+	{
+		m_control.m_stopped = false;
 	}
 
 private:

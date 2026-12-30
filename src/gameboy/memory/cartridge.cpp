@@ -104,8 +104,8 @@ Cartridge Cartridge::load(
 
 void Cartridge::save(const std::filesystem::path &sav) const
 {
-	if (sav != "") m_sav = sav;
-	if (!m_battery) return;
+	if (!sav.empty()) m_sav = sav;
+	if (!m_battery || m_rom.empty() || m_sav.empty()) return;
 	std::ofstream file(m_sav, std::ios::binary);
 	file.write(reinterpret_cast<const char *>(m_ram.data()), static_cast<std::streamsize>(m_ram.size()));
 	if (m_has_rtc) {

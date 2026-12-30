@@ -13,15 +13,38 @@ class Cartridge
 public:
 
 	Cartridge() = default;
+	Cartridge(const Cartridge&) = delete;
+	Cartridge &operator=(const Cartridge&) = delete;
+	Cartridge(Cartridge&&) = default;
+	Cartridge &operator=(Cartridge&&) = default;
+	~Cartridge()
+	{
+		save();
+	}
 
+	void reset()
+	{
+		m_ram_enabled = false;
+		m_rom_bank = 1;
+		m_ram_bank = 0;
+		m_mode = 0;
+		m_latch_previous = 0xFF;
+	}
+
+	void save(const std::filesystem::path &sav = "") const;
+
+	uint8_t read(uint16_t address); // Called by the bus for 0000-7FFF and A000-BFFF
+	void write(uint16_t address, uint8_t value);
+
+	void set_save_path(const std::filesystem::path &sav)
+	{
+		m_sav = sav;
+	}
+	
 	static Cartridge load(
 		const std::filesystem::path &gb,
 		const std::filesystem::path &sav = ""
 	);
-	void save(const std::filesystem::path &sav) const;
-
-	uint8_t read(uint16_t address); // Called by the bus for 0000-7FFF and A000-BFFF
-	void write(uint16_t address, uint8_t value);
 
 private:
 

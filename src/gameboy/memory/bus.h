@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "boot.hpp"
 #include "gameboy/audio/apu.h"
 #include "gameboy/joypad.hpp"
 #include "gameboy/memory/memory.h"
@@ -50,6 +51,11 @@ public:
 		m_apu(apu)
 	{}
 
+	void reset()
+	{
+		m_boot_rom_active = true;
+	}
+
 	uint8_t read(uint16_t address);
 	void write(uint16_t address, uint8_t value);
 
@@ -57,8 +63,16 @@ public:
 	void acknowledge_interrupt(uint8_t bit);
 	void request_interrupt(uint8_t bit);
 
+	bool button_down() const
+	{
+		return m_joypad.button_down();
+	}
+
 private:
 	
+	BootROM m_boot_rom{make_boot_rom()};
+	bool m_boot_rom_active{true};
+
 	Memory &m_memory;
 	Cartridge &m_cartridge;
 	Timer &m_timer;

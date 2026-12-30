@@ -1,5 +1,6 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <chrono>
 
@@ -20,6 +21,10 @@ public:
 	{}
 
 	void run();
+	void stop()
+	{
+		m_stop.store(true);
+	}
 
 	uint64_t cycle() const noexcept
 	{
@@ -29,6 +34,7 @@ public:
 private:
 
 	GameBoy *m_gameboy{nullptr};
+	std::atomic<bool> m_stop{false};
 
 	std::chrono::time_point<std::chrono::steady_clock> m_now{std::chrono::steady_clock::now()};
 	uint64_t m_cycle{0};

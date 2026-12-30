@@ -13,6 +13,23 @@ public:
 
 	APU();
 
+	void reset()
+	{
+		m_regs.fill(0);
+		m_wave.fill(0);
+		m_channels = {};
+		m_power = false;
+		m_previous_b12 = false;
+		m_step = 0;
+		m_sweep_shadow = m_sweep_timer = 0;
+		m_sweep_enabled = m_sweep_negated = false;
+		m_lfsr = 0x7FFF;
+		m_wave_sample = 0;
+		m_phase = m_count = 0;
+		m_sum = {};
+		m_capacitor = {};
+	}
+
 	void set_sample_rate(int32_t rate)
 	{
 		m_rate = rate;

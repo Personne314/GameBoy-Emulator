@@ -149,7 +149,17 @@ bool ControlUnit::execute_main()
 		else m_halt_bug = true;
 		return true;
 	}
-	if (m_current.opcode == Opcode::STOP) return true;   // pas encore géré
+	if (m_current.opcode == Opcode::STOP) {
+		const bool pending = m_bus.pending_interrupts();
+		if (!pending) ++m_registers.PC; // STOP is 2bytes.
+		if (m_bus.button_down()) {
+			if (!pending) m_halted = true;
+		} else {
+			m_bus.write(0xFF04, 0); // DIV is set to 0.
+			m_stopped = true;
+		}
+		return true;
+	}
 
 	// 40-7F. LD r, r' operations.
 	if (x == 1) {

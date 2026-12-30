@@ -37,8 +37,21 @@ public:
 	ControlUnit(Registers &registers, ALU &alu, IDU &idu, Bus &bus) : 
 		m_registers(registers), m_alu(alu), m_idu(idu), m_bus(bus)
 	{}
+
+	void reset()
+	{
+		m_current = {};
+		m_next = {};
+		m_ime = false;
+		m_ei_pending = false;
+		m_halted = false;
+		m_halt_bug = false;
+		m_stopped = false;
+	}
 	
 	bool tick_mcycle();
+	
+	bool m_stopped{false};
 
 private:
 

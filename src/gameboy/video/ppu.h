@@ -16,6 +16,26 @@ public:
 		m_memory(memory)
 	{}
 
+	void reset()
+	{
+		m_frame.fill(0);
+		m_lcdc = m_stat = m_scy = m_scx = m_ly = m_lyc = 0;
+		m_bgp = m_obp0 = m_obp1 = m_wy = m_wx = 0;
+		m_mode = Mode::HBLANK;       // écran éteint, la boot ROM l'allume
+		m_dot = m_line = 0;
+		m_stat_line = false;
+		m_interrupts = 0;
+		m_sprites = {};
+		m_sprite_count = m_next_sprite = m_sprite_wait = 0;
+		m_x = m_warmup = m_discard = m_fetch_step = m_fetch_x = 0;
+		m_tile = m_low = m_high = 0;
+		m_fifo_low = m_fifo_high = 0;
+		m_fifo_size = 0;
+		m_obj_fifo = {};
+		m_wy_hit = m_in_window = false;
+		m_window_line = 0;
+	}
+
 	uint8_t tick_mcycle(); // Returns IF bits (0 VBlank, 1 STAT)
 
 	uint8_t read(uint16_t address) const; // FF40-FF4B except FF46

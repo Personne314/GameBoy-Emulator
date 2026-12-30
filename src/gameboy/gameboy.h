@@ -11,7 +11,17 @@
 #include "gameboy/video/framebuffer.hpp"
 #include "gameboy/video/ppu.h"
 #include "memory/cartridge.h"
+#include <atomic>
 #include <memory>
+
+
+
+template <class T, class ...Args>
+static void rebuild(T &object, Args &&...args)
+{
+    std::destroy_at(&object);
+    std::construct_at(&object, std::forward<Args>(args)...);
+}
 
 
 
@@ -26,6 +36,29 @@ public:
 
 	static std::unique_ptr<GameBoy> make();
 
+	void run()
+	{
+		m_running.store(true);
+		m_memory.reset();
+		m_cartridge.reset();
+		m_timer.reset();
+		m_joypad.reset();
+		m_dma.reset();
+		m_ppu.reset();
+		m_apu.reset();
+		m_bus.reset();
+		m_sm83.reset();
+		m_clock.run();
+		m_running.store(false);
+	}
+
+	void stop()
+	{
+		m_clock.stop();
+	}
+
+	bool load(const std::filesystem::path &gb, std::filesystem::path sav = "");
+
 	Joypad &joypad()
 	{
 		return m_joypad;
@@ -36,6 +69,11 @@ public:
 		return m_ppu.frame();
 	}
 
+	AudioBuffer &audio()
+	{
+		return m_apu.output();
+	}
+
 	friend class Clock;
 
 private:
@@ -43,7 +81,8 @@ private:
 	GameBoy();
 
 	bool clock_rising();
-	bool clock_falling();
+
+	std::atomic<bool> m_running{false};
 
 	Clock m_clock;
 	Memory m_memory;

@@ -13,12 +13,9 @@ void Clock::run()
 		std::chrono::duration<double>(static_cast<double>(STACK_SIZE) / static_cast<double>(MASTER_FREQ))
 	);
 	m_now = clock::now();
-
-	// TODO : T-Cycle simulation might be useless. 
-
-	while (true) {
+	while (!m_stop.load()) {
 		for (uint32_t i = 0; i < STACK_SIZE; ++i) {
-			if (m_gameboy->clock_rising() || m_gameboy->clock_falling()) return;
+			if (m_gameboy->clock_rising()) return;
 			++m_cycle;
 		}
 		m_now += interval;

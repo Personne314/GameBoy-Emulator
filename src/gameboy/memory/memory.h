@@ -9,6 +9,17 @@ public:
 
 	Memory() = default;
 
+	
+	void reset()
+	{
+		m_vram.fill(0);
+		m_wram.fill(0);
+		m_oam.fill(0);
+		m_io.fill(0);
+		m_hram.fill(0);
+		m_ie = 0;
+	}
+
 	uint8_t read_vram(uint16_t offset) const noexcept;
 	void write_vram(uint16_t offset, uint8_t value) noexcept;
 
