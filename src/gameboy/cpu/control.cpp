@@ -46,10 +46,11 @@ bool ControlUnit::execute_irq()
 		m_ime = false; 
 		return false;
 	case 1: 
-		--m_registers.SP; 
+		m_registers.SP = m_idu.dec(m_registers.SP);
 		return false;
 	case 2:
-		m_bus.write(m_registers.SP--, m_registers.PC >> 8);
+		m_bus.write(m_registers.SP, m_registers.PC >> 8);
+		m_registers.SP = m_idu.dec(m_registers.SP);
 		return false;
 	case 3: {
 		const uint8_t pending = m_bus.pending_interrupts();
@@ -466,7 +467,7 @@ bool ControlUnit::execute_main()
 			return false;
 		case 1: // Read high bits of the return address from the stack.
 			addr |= m_bus.read(m_registers.SP) << 8;
-			m_registers.SP = m_idu.inc(m_registers.SP);
+			++m_registers.SP;
 			return false;
 		case 2: // Restaure PC.
 			m_registers.PC = addr;
@@ -507,7 +508,7 @@ bool ControlUnit::execute_main()
 			return false;
 		case 1: // Pop the high bits from the stack and increment SP.
 			addr |= m_bus.read(m_registers.SP) << 8;
-			m_registers.SP = m_idu.inc(m_registers.SP);
+			++m_registers.SP;
 			return false;
 		default: // Store back the retrived value.
 			if (rr == 3) {
@@ -648,7 +649,7 @@ void ControlUnit::fetch_instruction()
 	// This is a material bug that occurs on HALT when IME == 0 and an interrupt is pending.
 	m_next.opcode = (Opcode)m_bus.read(m_registers.PC);
 	if (m_halt_bug) m_halt_bug = false;
-	else ++m_registers.PC;
+	else m_registers.PC = m_idu.inc(m_registers.PC);
 	m_next.state = m_next.opcode == Opcode::PREFIX_CB ? FETCHING : FETCHED;
 
 }

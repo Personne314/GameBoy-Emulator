@@ -14,7 +14,7 @@ public:
 	SharpSM83(Bus &bus) :
 		m_registers(),
 		m_alu(m_registers),
-		m_idu(),
+		m_idu(bus),
 		m_control(m_registers, m_alu, m_idu, bus)
 	{}
 

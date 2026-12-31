@@ -68,6 +68,8 @@ public:
 		return m_joypad.button_down();
 	}
 
+	void touch_oam(uint16_t address, bool write);
+
 private:
 	
 	BootROM m_boot_rom{make_boot_rom()};

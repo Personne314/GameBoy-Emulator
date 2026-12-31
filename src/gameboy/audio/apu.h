@@ -20,6 +20,7 @@ public:
 		m_channels = {};
 		m_power = false;
 		m_previous_b12 = false;
+		m_wave_just_read = false;
 		m_step = 0;
 		m_sweep_shadow = m_sweep_timer = 0;
 		m_sweep_enabled = m_sweep_negated = false;
@@ -105,8 +106,9 @@ private:
 	bool m_sweep_enabled{false}; // True if the note has a sweep.
 	bool m_sweep_negated{false}; // True if sweep has been computed in descent since the start of the note. 
 
-	uint16_t m_lfsr{0x7FFF};  // Noise generator.
-	uint8_t m_wave_sample{0}; // Current wave channel output value.
+	uint16_t m_lfsr{0x7FFF};      // Noise generator.
+	uint8_t m_wave_sample{0};     // Current wave channel output value.
+	bool m_wave_just_read{false}; // True if wave channel just read one byte.
 
 	int32_t m_rate{48000}; // Targeted sample per seconds. 
 	int32_t m_phase{0};    // Detect when we have to produce a sample.

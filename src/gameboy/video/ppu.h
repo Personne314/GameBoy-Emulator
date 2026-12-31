@@ -12,31 +12,55 @@ class PPU
 {
 public:
 
-	PPU(const Memory &memory) : 
+	PPU(Memory &memory) : 
 		m_memory(memory)
 	{}
 
 	void reset()
 	{
 		m_frame.fill(0);
-		m_lcdc = m_stat = m_scy = m_scx = m_ly = m_lyc = 0;
-		m_bgp = m_obp0 = m_obp1 = m_wy = m_wx = 0;
-		m_mode = Mode::HBLANK;       // écran éteint, la boot ROM l'allume
-		m_dot = m_line = 0;
+		m_lcdc = 0;
+		m_stat = 0;
+		m_scy = 0;
+		m_scx = 0;
+		m_ly = 0;
+		m_lyc = 0;
+		m_bgp = 0;
+		m_obp0 = 0;
+		m_obp1 = 0;
+		m_wy = 0;
+		m_wx = 0;
+		m_mode = Mode::HBLANK;
+		m_dot = 0;
+		m_line = 0;	
+		m_bug_read = false;
+		m_bug_write = false;
 		m_stat_line = false;
+		m_first_line = false;
 		m_interrupts = 0;
 		m_sprites = {};
-		m_sprite_count = m_next_sprite = m_sprite_wait = 0;
-		m_x = m_warmup = m_discard = m_fetch_step = m_fetch_x = 0;
-		m_tile = m_low = m_high = 0;
-		m_fifo_low = m_fifo_high = 0;
+		m_sprite_count = 0;
+		m_next_sprite = 0;
+		m_sprite_wait = 0;
+		m_x = 0;
+		m_warmup = 0;
+		m_discard = 0;
+		m_fetch_step = 0;
+		m_fetch_x = 0;
+		m_tile = 0;
+		m_low = 0;
+		m_high = 0;
+		m_fifo_low = 0;
+		m_fifo_high = 0;
 		m_fifo_size = 0;
 		m_obj_fifo = {};
-		m_wy_hit = m_in_window = false;
+		m_wy_hit = 0;
+		m_in_window = false;
 		m_window_line = 0;
 	}
 
 	uint8_t tick_mcycle(); // Returns IF bits (0 VBlank, 1 STAT)
+	void apply_oam_bug();
 
 	uint8_t read(uint16_t address) const; // FF40-FF4B except FF46
 	void write(uint16_t address, uint8_t value);
@@ -49,6 +73,11 @@ public:
 	bool oam_accessible() const
 	{
 		return m_mode != Mode::DRAW && m_mode != Mode::SCAN;
+	}
+
+	void touch_oam(bool write)
+	{
+		(write ? m_bug_write : m_bug_read) = true;
 	}
 
 	const Frame &frame() const
@@ -95,9 +124,12 @@ private:
 	void output_pixel(uint8_t bg_color);
 	void update_stat();
 
-	const Memory &m_memory;
+	Memory &m_memory;
 	Frame m_frame{};
 	FrameBuffers m_framebuffers{};
+	bool m_bug_read{false};
+	bool m_bug_write{false};
+	bool m_first_line{false};
 
 	// PPU Registers.
 	uint8_t m_lcdc{0x91};

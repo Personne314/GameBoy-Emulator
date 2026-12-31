@@ -1,6 +1,8 @@
 #include "gameboy/video/ppu.h"
 
 #include <algorithm>
+#include <cstdint>
+#include <utility>
 
 
 
@@ -55,11 +57,16 @@ void PPU::write(uint16_t address, uint8_t value)
 			m_wy_hit = false;
 			m_in_window = false;
 			m_stat_line = false;
+			m_first_line = false;
 			m_frame.fill(0);
 			m_framebuffers.publish(m_frame);
 		
 		// Activate the PPU
-		} else if (!was_enabled && enabled()) m_mode = Mode::SCAN;
+		} else if (!was_enabled && enabled()) {
+			m_mode = Mode::HBLANK;
+			m_dot = 4;
+			m_first_line = true;
+		}
 		break;
 	}
 	case 0xFF41: m_stat = value & 0x78; break;
@@ -82,6 +89,11 @@ void PPU::step_dot()
 	// Do one dot.
 	if (m_mode == Mode::DRAW) draw_dot(); 
 	++m_dot;
+	if (m_first_line && m_dot == 80) {
+		m_first_line = false;
+		m_sprite_count = 0;
+		start_draw();
+	}
 
 	// End of sprite searching.
 	if (m_mode == Mode::SCAN && m_dot == 80) {
@@ -204,7 +216,7 @@ void PPU::draw_dot()
 
 void PPU::fetch_dot()
 {
-	const int y = m_in_window ? m_window_line : (m_ly + m_scy) & 0xFF;
+	const int32_t y = m_in_window ? m_window_line : (m_ly + m_scy) & 0xFF;
 
 	// Fetch a bloc of 8 pixel.
 	// This is done in 3 reading, one every 2 dot.
@@ -212,11 +224,11 @@ void PPU::fetch_dot()
 		++m_fetch_step;
 		if (m_fetch_step == 2) {
 			const uint16_t map = (m_lcdc & (m_in_window ? 0x40 : 0x08)) ? 0x1C00 : 0x1800;
-			const int x = m_in_window ? m_fetch_x : m_scx / 8 + m_fetch_x;
+			const int32_t x = m_in_window ? m_fetch_x : m_scx / 8 + m_fetch_x;
 			m_tile = m_memory.read_vram(map + (y / 8) * 32 + (x & 31));
 		} else if (m_fetch_step == 4 || m_fetch_step == 6) {
-			const int base = (m_lcdc & 0x10) ? m_tile * 16 : 0x1000 + static_cast<int8_t>(m_tile) * 16;
-			const int address = base + (y % 8) * 2;
+			const int32_t base = (m_lcdc & 0x10) ? m_tile * 16 : 0x1000 + static_cast<int8_t>(m_tile) * 16;
+			const int32_t address = base + (y % 8) * 2;
 			if (m_fetch_step == 4) m_low = m_memory.read_vram(address);
 			else m_high = m_memory.read_vram(address + 1);
 		}
@@ -288,4 +300,48 @@ void PPU::update_stat()
 	// Generate an interrupt on a rising line only.
 	if (line && !m_stat_line) m_interrupts |= 0x02;
 	m_stat_line = line;
+}
+
+
+
+void PPU::apply_oam_bug()
+{
+	const bool read = std::exchange(m_bug_read, false);
+	const bool write = std::exchange(m_bug_write, false);
+	const int32_t row = m_dot / 4; // 1 OAM line is 8bytes.
+	
+	// Combinated corruption.
+	if (!enabled() || m_mode != Mode::SCAN || row == 0 || !(read || write)) return;
+
+	// Combinated corruption.
+	const int32_t cur = row * 8;
+	const int32_t prev = cur - 8;
+	const int32_t two = cur - 16;
+	if (read && write && row >= 4 && row != 19) {
+
+		// Compute the coruption for previous line.
+		for (int32_t i = 0; i < 2; ++i) {
+			const uint8_t a = m_memory.read_oam(two+i);
+			const uint8_t b = m_memory.read_oam(prev+i);
+			const uint8_t c = m_memory.read_oam(cur+i);
+			const uint8_t d = m_memory.read_oam(prev+4+i);
+			m_memory.write_oam(prev+i, (b & (a | c | d)) | (a & c & d));
+		}
+
+		// Copy the previous line.
+		for (int32_t i = 0; i < 8; ++i) {
+			const uint8_t v = m_memory.read_oam(prev+i);
+			m_memory.write_oam(cur+i, v);
+			m_memory.write_oam(two+i, v);
+		}
+	}
+
+	// Usual corruption.
+	for (int32_t i = 0; i < 2; ++i) {
+		const uint8_t a = m_memory.read_oam(cur+i);
+		const uint8_t b = m_memory.read_oam(prev+i);
+		const uint8_t c = m_memory.read_oam(prev+4+i);
+		m_memory.write_oam(cur+i, read ? b | (a & c) : ((a ^ c) & (b ^ c)) ^ c);
+	}
+	for (int32_t i = 2; i < 8; ++i) m_memory.write_oam(cur+i, m_memory.read_oam(prev+i));
 }

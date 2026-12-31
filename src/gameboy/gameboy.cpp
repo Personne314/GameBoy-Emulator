@@ -42,6 +42,7 @@ bool GameBoy::clock_rising()
 		if (irq & 0x02) m_bus.request_interrupt(1);
 		m_apu.tick_mcycle(m_timer.counter());
 		m_sm83.tick_mcycle();
+		m_ppu.apply_oam_bug();
 	}
 	return false;
 }

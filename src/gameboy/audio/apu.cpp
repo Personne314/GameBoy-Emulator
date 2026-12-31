@@ -52,7 +52,10 @@ void APU::tick_mcycle(uint16_t timer_counter)
 uint8_t APU::read(uint16_t address) const
 {
 	// Wave RAM and address filter for unused addresses.
-	if (address >= 0xFF30 && address <= 0xFF3F) return m_wave[address - 0xFF30];
+	if (address >= 0xFF30 && address <= 0xFF3F) {
+		if (!m_channels[2].enabled) return m_wave[address - 0xFF30];
+		return m_wave_just_read ? m_wave[m_channels[2].position / 2] : 0xFF;
+	}
 	if (address < 0xFF10 || address > 0xFF26) return 0xFF;
 
 	// Regular register reading using their masks.
@@ -69,7 +72,8 @@ void APU::write(uint16_t address, uint8_t value)
 {
 	// Wave RAM and address filter for unused addresses.
 	if (address >= 0xFF30 && address <= 0xFF3F) {
-		m_wave[address - 0xFF30] = value;
+		if (!m_channels[2].enabled) m_wave[address - 0xFF30] = value;
+		else if (m_wave_just_read) m_wave[m_channels[2].position / 2] = value;
 		return;
 	}
 	if (address < 0xFF10 || address > 0xFF26) return;
@@ -166,6 +170,7 @@ int32_t APU::digital(int32_t c) const
 
 void APU::tick_channel(int32_t c)
 {
+	if (c == 2) m_wave_just_read = false;
 	Channel &ch = m_channels[c];
 	if (!ch.enabled) return;
 	if (c == 3 && (reg(3, 3) >> 4) >= 14) return; // This cut the clock from the generator.
@@ -182,6 +187,7 @@ void APU::tick_channel(int32_t c)
 			ch.position = (ch.position + 1) & 31;
 			const uint8_t byte = m_wave[ch.position / 2];
 			m_wave_sample = (ch.position & 1) ? (byte & 0x0F) : (byte >> 4);
+			m_wave_just_read = (ch.timer == period(c));
 			
 		// Advance to the next position in the noise channel.
 		} else {
@@ -266,11 +272,16 @@ void APU::clock_sweep()
 
 void APU::trigger(int32_t c)
 {
+	Channel &ch = m_channels[c];
+	if (c == 2 && ch.enabled && ch.timer == 2) {
+		const int byte = ((ch.position + 1) & 31) / 2;
+		if (byte < 4) m_wave[0] = m_wave[byte];
+		else for (int i = 0; i < 4; ++i) m_wave[i] = m_wave[(byte & ~3) + i];
+	}
 
 	// Setup the channel to start a sound after writing NRX4 bit 4.
-	Channel &ch = m_channels[c];
 	ch.enabled = dac_enabled(c);
-	ch.timer = period(c);
+	ch.timer = period(c) + (c == 2 ? 6 : 0);
 	ch.volume = reg(c, 2) >> 4;
 	ch.envelope_timer = (reg(c, 2) & 0x07) ? (reg(c, 2) & 0x07) : 8;
 

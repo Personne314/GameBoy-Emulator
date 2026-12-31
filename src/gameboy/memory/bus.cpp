@@ -7,6 +7,7 @@
 
 uint8_t Bus::read(uint16_t address)
 {
+	touch_oam(address, false);
 	if (m_boot_rom_active && address <= 0x00FF) return m_boot_rom[address];
 	if (address <= 0x7FFF) return m_cartridge.read(address);
 	if (address <= 0x9FFF) {
@@ -34,6 +35,7 @@ uint8_t Bus::read(uint16_t address)
 
 void Bus::write(uint16_t address, uint8_t value)
 {
+	touch_oam(address, true);
 	if (address <= 0x7FFF) {
 		m_cartridge.write(address, value);
 		return;
@@ -117,4 +119,9 @@ void Bus::request_interrupt(uint8_t bit)
 	// 3 : Serial
 	// 4 : Joypad
 	m_memory.write_io(0x0F, m_memory.read_io(0x0F) | (1 << bit));
+}
+
+void Bus::touch_oam(uint16_t address, bool write)
+{
+	if (address >= 0xFE00 && address <= 0xFEFF) m_ppu.touch_oam(write);
 }
