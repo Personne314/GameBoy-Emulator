@@ -229,7 +229,7 @@ int32_t main(int32_t argc, char **argv)
 	const float pixel_gap = 0.05f;
 	const float grid_strength = 0.15f;
 	const float contrast = 0.9f;
-	const float response_time = 0.1f;
+	const float response_time = 0.05f;
 	int32_t history_read = 0;
 	int32_t history_write = 1;
 	bool history_valid = false;
@@ -248,6 +248,7 @@ int32_t main(int32_t argc, char **argv)
 	PlayAudioStream(audio_stream);
 
 	// Window and rendering.
+	bool postprocessing = true;
 	double volume_display_until = 0.0;
 	while (!WindowShouldClose() && !emulation_finished.load(std::memory_order_acquire)) {
 
@@ -268,6 +269,9 @@ int32_t main(int32_t argc, char **argv)
 		gameboy->joypad().start(IsKeyDown(KEY_ENTER));
 		gameboy->joypad().select(IsKeyDown(KEY_LEFT_SHIFT));
 
+		// Post processing.
+		if (IsKeyPressed(KEY_P)) postprocessing = !postprocessing;
+
 		// Set the audio volume.
 		const float previous_volume = volume;
 		if (IsKeyPressed(KEY_UP)) volume = std::min(1.0f, volume + 0.05f);
@@ -285,19 +289,20 @@ int32_t main(int32_t argc, char **argv)
 		UpdateTexture(screen, pixels.data());
 
 		// LCD response pass.
-		const float dt = GetFrameTime();
-		const float retention = history_valid && response_time > 0.0f ? std::exp(-dt / response_time) : 0.0f;
-		BeginTextureMode(history[history_write]);
-		ClearBackground(BLACK);
-		BeginShaderMode(response_shader);
-		SetShaderValueTexture(response_shader, previous_loc, history[history_read].texture);
-		SetShaderValue(response_shader, retention_loc, &retention, SHADER_UNIFORM_FLOAT);
-		DrawTexture(screen, 0, 0, WHITE);
-		EndShaderMode();
-		EndTextureMode();
-		
-		std::swap(history_read, history_write);
-		history_valid = true;
+		if (postprocessing) {
+			const float dt = GetFrameTime();
+			const float retention = history_valid && response_time > 0.0f ? std::exp(-dt / response_time) : 0.0f;
+			BeginTextureMode(history[history_write]);
+			ClearBackground(BLACK);
+			BeginShaderMode(response_shader);
+			SetShaderValueTexture(response_shader, previous_loc, history[history_read].texture);
+			SetShaderValue(response_shader, retention_loc, &retention, SHADER_UNIFORM_FLOAT);
+			DrawTexture(screen, 0, 0, WHITE);
+			EndShaderMode();
+			EndTextureMode();
+			std::swap(history_read, history_write);
+			history_valid = true;
+		}
 		
 		// Render the final image.
 		BeginDrawing();
@@ -312,17 +317,25 @@ int32_t main(int32_t argc, char **argv)
 		};
 		
 		// LCD display shader.
-		BeginShaderMode(display_shader);
-		SetShaderValue(display_shader, resolution_loc, resolution, SHADER_UNIFORM_VEC2);
-		SetShaderValue(display_shader, pixel_gap_loc, &pixel_gap, SHADER_UNIFORM_FLOAT);
-		SetShaderValue(display_shader, grid_strength_loc, &grid_strength, SHADER_UNIFORM_FLOAT);
-		SetShaderValue(display_shader, contrast_loc, &contrast, SHADER_UNIFORM_FLOAT);
-		DrawTexturePro(
-			history[history_read].texture,
-			{0, 0, (float)(WIDTH), -(float)(HEIGHT)}, destination,
-			{0, 0}, 0.0f, WHITE
-		);
-		EndShaderMode();
+		if (postprocessing) {
+			BeginShaderMode(display_shader);
+			SetShaderValue(display_shader, resolution_loc, resolution, SHADER_UNIFORM_VEC2);
+			SetShaderValue(display_shader, pixel_gap_loc, &pixel_gap, SHADER_UNIFORM_FLOAT);
+			SetShaderValue(display_shader, grid_strength_loc, &grid_strength, SHADER_UNIFORM_FLOAT);
+			SetShaderValue(display_shader, contrast_loc, &contrast, SHADER_UNIFORM_FLOAT);
+			DrawTexturePro(
+				history[history_read].texture,
+				{0, 0, (float)(WIDTH), -(float)(HEIGHT)}, destination,
+				{0, 0}, 0.0f, WHITE
+			);
+		} else {
+			DrawTexturePro(
+				screen,
+				{0, 0, (float)(WIDTH), (float)(HEIGHT)}, destination,
+				{0, 0}, 0.0f, WHITE
+			);
+		}
+		if (postprocessing) EndShaderMode();
 		
 		// Volume overlay.
 		if (GetTime() < volume_display_until) {
