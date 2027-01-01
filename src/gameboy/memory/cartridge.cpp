@@ -116,7 +116,6 @@ void Cartridge::save(const std::filesystem::path &sav) const
 		for (uint8_t reg : m_latched) put(reg, 4);
 		put(static_cast<uint64_t>(m_rtc_time), 8);
 	}
-	if (!file) throw std::runtime_error("Save failed");
 }
 
 
