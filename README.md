@@ -75,6 +75,7 @@ src/
     └── audio/             APU and audio samples buffer.
 ```
 
+##
 
 
 
@@ -83,3 +84,54 @@ src/
 
 
 
+### Un M-cycle
+
+`Clock` appelle `GameBoy::clock_rising()` à chaque cycle d’horloge. Un cycle sur quatre, les composants avancent dans cet ordre :
+
+1. joypad, timer, DMA ;
+2. PPU (4 dots) ;
+3. APU (cadencé par le compteur du timer) ;
+4. CPU ;
+5. application du bug OAM.
+
+L’ordre compte : plusieurs comportements supposent que les périphériques avancent avant le CPU.
+
+L’horloge exécute une trame d’un bloc (70 224 cycles), puis dort jusqu’à l’échéance suivante.
+
+
+
+
+
+
+
+
+
+
+
+
+
+### CPU
+
+`ControlUnit` exécute au plus un accès mémoire par M-cycle. Le fetch de l’instruction suivante recouvre le dernier cycle de l’instruction en cours. Une interruption est représentée par une instruction spéciale de 5 M-cycles.
+
+## How to use the emulator without `main.cpp`
+
+Code example :
+```cpp
+auto gameboy = GameBoy::make(); // Create the DMG emulator. 
+gameboy->load("rom.gb");        // Or gameboy->load("rom.gb", "save.sav"); for save other than rom.sav.
+
+std::thread emulation([&] { gameboy->run(); }); // GameBoy::run runs until GameBoy::stop() is called.
+
+gameboy->joypad().a(true);             // Press a button.
+gameboy->joypad().b(false);            // Release a button.
+const Frame &frame = gameboy->frame(); // 160x144 with shades from 0 (transparent) to 3 (black).
+
+gameboy->stop();  // Stop the emulation.
+emulation.join(); // Wait for the emulation thread to be done.
+```
+For more, like audio handling, please refer to how `main.cpp` is doing.
+
+## Tests
+
+The emulator was tested on Blargg's test ROMs. Test output (`SC = 0x81`) is dumped on `stdout`.
